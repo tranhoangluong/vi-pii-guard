@@ -35,3 +35,6 @@ jobs:
         run: |
           uv run python scripts/generate_data.py --out data/synthetic --train 0 --dev 0 --test 1000
           uv run python scripts/evaluate.py --data data/synthetic/test.jsonl --name rules
+      - name: Validate gold set
+        run: |
+          if compgen -G "data/gold/*.jsonl" > /dev/null; then uv run python scripts/validate_gold.py data/gold/*.jsonl; else echo "no gold files yet"; fi
