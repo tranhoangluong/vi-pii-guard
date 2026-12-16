@@ -10,6 +10,7 @@ from dataclasses import asdict, dataclass
 
 from vi_pii_guard.domain import EntityType
 from vi_pii_guard.synth.generator import SyntheticGenerator
+from vi_pii_guard.synth.lexicon_heldout import HELDOUT
 
 DOMAIN_ENTITIES: dict[str, tuple[EntityType, ...]] = {
     "customer_support": (
@@ -63,6 +64,15 @@ DOMAIN_ENTITIES: dict[str, tuple[EntityType, ...]] = {
 }
 
 STYLES = ("formal", "chat", "chat_no_diacritics")
+DOMAIN_LABELS_VI: dict[str, str] = {
+    "customer_support": "Chăm sóc khách hàng, mua hàng online",
+    "banking": "Ngân hàng",
+    "logistics": "Giao hàng, vận chuyển",
+    "healthcare": "Y tế, khám bệnh",
+    "hr": "Tuyển dụng, nhân sự",
+    "travel": "Du lịch, đặt vé",
+    "tax": "Thuế, hóa đơn",
+}
 _WRITER_ID = re.compile(r"^w\d{2}$")
 
 
@@ -96,7 +106,7 @@ def make_cards(
         raise ValueError("negative_ratio must be between 0 and 1")
 
     rng = random.Random(seed)
-    generator = SyntheticGenerator(seed=seed, address_format="mixed")
+    generator = SyntheticGenerator(seed=seed, address_format="mixed", lexicon=HELDOUT)
     value_generators: dict[EntityType, Callable[[], str]] = {
         EntityType.PERSON: generator.person,
         EntityType.PHONE: generator.phone,
@@ -162,7 +172,7 @@ def render_markdown(writer: str, cards: Sequence[ScenarioCard]) -> str:
             (
                 "",
                 f"## {card.card_id}",
-                f"- Tình huống: {card.domain}",
+                f"- Tình huống: {DOMAIN_LABELS_VI[card.domain]} ({card.domain})",
                 f"- Phong cách: {card.style}",
             )
         )

@@ -6,6 +6,21 @@ and must not be treated as an official list of administrative units.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True, slots=True)
+class Lexicon:
+    surnames: tuple[str, ...]
+    middle_male: tuple[str, ...]
+    middle_female: tuple[str, ...]
+    given_male: tuple[str, ...]
+    given_female: tuple[str, ...]
+    streets: tuple[str, ...]
+    wards_post_2025: tuple[tuple[str, str], ...]
+    wards_pre_2025: tuple[tuple[str, str, str], ...]
+
+
 SURNAMES = (
     "Nguyễn", "Trần", "Lê", "Phạm", "Hoàng", "Huỳnh", "Phan", "Vũ", "Võ", "Đặng",
     "Bùi", "Đỗ", "Hồ", "Ngô", "Dương", "Lý", "Đinh", "Trương", "Lâm", "Mai",
@@ -57,3 +72,14 @@ EMAIL_DOMAINS = ("gmail.com", "yahoo.com.vn", "outlook.com", "icloud.com", "exam
 PASSPORT_LETTERS = ("B", "C", "K", "N", "P")
 PLATE_SERIES_CAR = ("A", "F", "G", "H", "K", "LD")
 PLATE_SERIES_BIKE = ("B1", "F1", "H1", "K1", "X1", "C2", "G1")
+
+TRAIN = Lexicon(
+    surnames=SURNAMES,
+    middle_male=MIDDLE_MALE,
+    middle_female=MIDDLE_FEMALE,
+    given_male=GIVEN_MALE,
+    given_female=GIVEN_FEMALE,
+    streets=STREETS,
+    wards_post_2025=WARDS_POST_2025,
+    wards_pre_2025=WARDS_PRE_2025,
+)

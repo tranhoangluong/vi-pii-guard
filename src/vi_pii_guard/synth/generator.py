@@ -18,6 +18,7 @@ from typing import Literal
 from vi_pii_guard.domain import EntityType
 from vi_pii_guard.normalize import strip_diacritics
 from vi_pii_guard.synth import lexicon as lx
+from vi_pii_guard.synth.lexicon import TRAIN, Lexicon
 from vi_pii_guard.validators import MOBILE_PREFIXES, PROVINCE_CODES, tax_check_digit
 
 AddressFormat = Literal["pre_2025", "post_2025", "mixed"]
@@ -142,9 +143,16 @@ _PLACEHOLDER = re.compile(r"\{([A-Z_]+)\}")
 
 
 class SyntheticGenerator:
-    def __init__(self, seed: int = 13, address_format: AddressFormat = "mixed") -> None:
+    def __init__(
+        self,
+        seed: int = 13,
+        address_format: AddressFormat = "mixed",
+        *,
+        lexicon: Lexicon = TRAIN,
+    ) -> None:
         self._rng = random.Random(seed)
         self._address_format = address_format
+        self._lexicon = lexicon
         self._fillers: dict[str, tuple[EntityType | None, Callable[[], str]]] = {
             "PERSON": (EntityType.PERSON, self.person),
             "PERSON_PLAIN": (EntityType.PERSON, self.person_plain),
@@ -191,15 +199,22 @@ class SyntheticGenerator:
         return "".join(self._rng.choice("0123456789") for _ in range(n))
 
     def given_name(self) -> str:
-        return self._rng.choice(lx.GIVEN_MALE + lx.GIVEN_FEMALE)
+        return self._rng.choice(self._lexicon.given_male + self._lexicon.given_female)
 
     def person(self) -> str:
         female = self._rng.random() < 0.5
-        middle = self._rng.choice(lx.MIDDLE_FEMALE if female else lx.MIDDLE_MALE)
-        given = self._rng.choice(lx.GIVEN_FEMALE if female else lx.GIVEN_MALE)
-        parts = [self._rng.choice(lx.SURNAMES), middle, given]
+        middle = self._rng.choice(
+            self._lexicon.middle_female if female else self._lexicon.middle_male
+        )
+        given = self._rng.choice(self._lexicon.given_female if female else self._lexicon.given_male)
+        parts = [self._rng.choice(self._lexicon.surnames), middle, given]
         if self._rng.random() < 0.15:
-            parts.insert(2, self._rng.choice(lx.MIDDLE_FEMALE if female else lx.MIDDLE_MALE))
+            parts.insert(
+                2,
+                self._rng.choice(
+                    self._lexicon.middle_female if female else self._lexicon.middle_male
+                ),
+            )
         name = " ".join(parts)
         return name.upper() if self._rng.random() < 0.1 else name
 
@@ -214,11 +229,11 @@ class SyntheticGenerator:
         number = str(self._rng.randint(1, 450))
         if self._rng.random() < 0.3:
             number += f"/{self._rng.randint(1, 60)}"
-        street = f"{'số ' if self._rng.random() < 0.5 else ''}{number} {'đường ' if self._rng.random() < 0.4 else ''}{self._rng.choice(lx.STREETS)}"
+        street = f"{'số ' if self._rng.random() < 0.5 else ''}{number} {'đường ' if self._rng.random() < 0.4 else ''}{self._rng.choice(self._lexicon.streets)}"
         if fmt == "post_2025":
-            ward, province = self._rng.choice(lx.WARDS_POST_2025)
+            ward, province = self._rng.choice(self._lexicon.wards_post_2025)
             return f"{street}, {ward}, {province}"
-        ward, district, province = self._rng.choice(lx.WARDS_PRE_2025)
+        ward, district, province = self._rng.choice(self._lexicon.wards_pre_2025)
         return f"{street}, {ward}, {district}, {province}"
 
     def phone(self) -> str:
