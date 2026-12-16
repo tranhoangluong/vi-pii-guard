@@ -29,25 +29,58 @@ def _fold_entry(entry: str | tuple[str, ...]) -> str:
     return fold(entry if isinstance(entry, str) else " ".join(entry))
 
 
+def _normalized_city(city: str) -> str:
+    normalized = fold(city)
+    if normalized.startswith("tp."):
+        normalized = normalized[3:].strip()
+    elif normalized.startswith("tp "):
+        normalized = normalized[3:]
+    if normalized == "hcm":
+        return "ho chi minh"
+    return normalized
+
+
 def test_heldout_lexicon_is_disjoint_large_enough_and_nfc() -> None:
-    fields = (
-        "middle_male",
-        "middle_female",
-        "given_male",
-        "given_female",
-        "streets",
-        "wards_post_2025",
-        "wards_pre_2025",
-    )
     assert HELDOUT.surnames is TRAIN.surnames
-    for field in fields:
-        train_values = {_fold_entry(value) for value in getattr(TRAIN, field)}
-        heldout_values = {_fold_entry(value) for value in getattr(HELDOUT, field)}
-        assert train_values.isdisjoint(heldout_values)
+    assert HELDOUT.middle_male is TRAIN.middle_male
+    assert HELDOUT.middle_female is TRAIN.middle_female
+
+    train_names = {
+        fold(name)
+        for field in (
+            TRAIN.surnames,
+            TRAIN.middle_male,
+            TRAIN.middle_female,
+            TRAIN.given_male,
+            TRAIN.given_female,
+        )
+        for name in field
+    }
+    heldout_given = {fold(name) for name in (*HELDOUT.given_male, *HELDOUT.given_female)}
+    assert train_names.isdisjoint(heldout_given)
+
+    all_middles = {
+        fold(name)
+        for lexicon in (TRAIN, HELDOUT)
+        for field in (lexicon.middle_male, lexicon.middle_female)
+        for name in field
+    }
+    assert all_middles.isdisjoint(heldout_given)
+
+    train_streets = {fold(street) for street in TRAIN.streets}
+    assert train_streets.isdisjoint(fold(street) for street in HELDOUT.streets)
+
+    train_wards = {
+        fold(ward) for field in (TRAIN.wards_post_2025, TRAIN.wards_pre_2025) for ward, *_ in field
+    }
+    heldout_wards = {
+        fold(ward)
+        for field in (HELDOUT.wards_post_2025, HELDOUT.wards_pre_2025)
+        for ward, *_ in field
+    }
+    assert train_wards.isdisjoint(heldout_wards)
 
     minimum_sizes = {
-        "middle_male": 15,
-        "middle_female": 15,
         "given_male": 40,
         "given_female": 40,
         "streets": 30,
@@ -56,20 +89,47 @@ def test_heldout_lexicon_is_disjoint_large_enough_and_nfc() -> None:
     }
     for field, minimum in minimum_sizes.items():
         assert len(getattr(HELDOUT, field)) >= minimum
+    for field in (
+        "surnames",
+        "middle_male",
+        "middle_female",
+        "given_male",
+        "given_female",
+        "streets",
+        "wards_post_2025",
+        "wards_pre_2025",
+    ):
+        values = getattr(HELDOUT, field)
+        assert len({_fold_entry(value) for value in values}) == len(values)
 
-    for field in ("surnames", *fields):
+    for field in (
+        "surnames",
+        "middle_male",
+        "middle_female",
+        "given_male",
+        "given_female",
+        "streets",
+        "wards_post_2025",
+        "wards_pre_2025",
+    ):
         for entry in getattr(HELDOUT, field):
-            text = entry if isinstance(entry, str) else " ".join(entry)
-            assert unicodedata.normalize("NFC", text) == text
+            parts = entry if isinstance(entry, tuple) else (entry,)
+            for part in parts:
+                assert unicodedata.normalize("NFC", part) == part
 
 
-def test_cards_contain_no_training_given_names_streets_or_wards() -> None:
+def test_heldout_wards_cover_multiple_cities_in_both_formats() -> None:
+    post_cities = {_normalized_city(city) for _, city in HELDOUT.wards_post_2025}
+    pre_cities = {_normalized_city(city) for _, _, city in HELDOUT.wards_pre_2025}
+    assert len(post_cities) >= 4
+    assert len(pre_cities) >= 4
+    assert {"ho chi minh", "ha noi", "da nang"}.issubset(post_cities & pre_cities)
+
+
+def test_cards_use_heldout_given_names_and_no_training_address_names() -> None:
     cards = make_cards(["w01", "w02", "w03"], 300, seed=2026)
-    train_names = {
-        fold(name)
-        for field in ("middle_male", "middle_female", "given_male", "given_female")
-        for name in getattr(TRAIN, field)
-    }
+    assert len(cards) > 600
+    heldout_given = {fold(name) for name in (*HELDOUT.given_male, *HELDOUT.given_female)}
     train_streets = {fold(street) for street in TRAIN.streets}
     train_wards = {
         fold(ward) for field in (TRAIN.wards_post_2025, TRAIN.wards_pre_2025) for ward, *_ in field
@@ -82,8 +142,7 @@ def test_cards_contain_no_training_given_names_streets_or_wards() -> None:
             folded_value = fold(value)
             if entity_type == EntityType.PERSON.value:
                 person_count += 1
-                non_surname = " ".join(folded_value.split()[1:])
-                assert not any(name in non_surname for name in train_names)
+                assert folded_value.split()[-1] in heldout_given
             if entity_type == EntityType.ADDRESS.value:
                 address_count += 1
                 assert not any(name in folded_value for name in train_streets | train_wards)
