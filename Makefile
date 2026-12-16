@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check data eval serve docker
+.PHONY: install lint format typecheck test check data eval validate-gold serve docker
 
 install:
 	uv sync --extra api --group dev
@@ -26,6 +26,9 @@ data:
 
 eval: data
 	uv run python scripts/evaluate.py --data data/synthetic/test.jsonl --name rules
+
+validate-gold:
+	uv run python scripts/validate_gold.py data/gold/*.jsonl
 
 serve:
 	uv run vi-pii-guard serve --host 0.0.0.0 --port 8000
