@@ -157,10 +157,7 @@ class SyntheticGenerator:
             "NATIONAL_ID_OLD": (EntityType.NATIONAL_ID, lambda: self._digits(9)),
             "PASSPORT": (EntityType.PASSPORT, self.passport),
             "TAX_CODE": (EntityType.TAX_CODE, self.tax_code),
-            "BANK_ACCOUNT": (
-                EntityType.BANK_ACCOUNT,
-                lambda: self._digits(self._rng.randint(9, 14)),
-            ),
+            "BANK_ACCOUNT": (EntityType.BANK_ACCOUNT, self.bank_account),
             "CARD_NUMBER": (EntityType.CARD_NUMBER, self.card_number),
             "LICENSE_PLATE": (EntityType.LICENSE_PLATE, self.license_plate),
             "DATE_OF_BIRTH": (EntityType.DATE_OF_BIRTH, self.date_of_birth),
@@ -240,6 +237,9 @@ class SyntheticGenerator:
         surname = strip_diacritics(self._rng.choice(lx.SURNAMES)).lower()
         sep = self._rng.choice([".", "", "_"])
         return f"{given}{sep}{surname}{self._rng.randint(1, 2005)}@{self._rng.choice(lx.EMAIL_DOMAINS)}"
+
+    def bank_account(self) -> str:
+        return self._digits(self._rng.randint(9, 14))
 
     def national_id(self) -> str:
         province = self._rng.choice(sorted(PROVINCE_CODES))
