@@ -1,9 +1,10 @@
 # data/
 
-Generated files only. This folder is git-ignored except for this README.
+Generated files only. This folder is git-ignored except for this README and `gold/`.
 
 - `synthetic/`: output of `scripts/generate_data.py` (fictional, structurally valid values).
 - `gold/`: hand-labeled evaluation set. Write texts that *look* real but use invented values.
+- `scenarios/`: scenario cards from `scripts/make_scenarios.py` (regenerable, not committed).
 
 **Never put real personal data here**, even temporarily: no real names with real phone
 numbers, no real ID numbers, no customer logs. Doing so would itself be a personal-data

@@ -14,6 +14,7 @@ build/
 # Data, models and experiment outputs (regenerate them; never commit real PII)
 data/*
 !data/README.md
+!data/gold/
 models/
 reports/
 mlruns/
