@@ -15,7 +15,9 @@ reported results. Never tune on test.
 Writers use scenario cards produced by `scripts/make_scenarios.py`. Several writers are recorded
 with pseudonymous ids (`w01`, `w02`, ...). Every PII value comes from `SyntheticGenerator`.
 Texts are not written by an LLM and are not copied from social-media text. Writers do not see
-the rules.
+the rules. Scenario cards draw middle names, given names, streets and wards from a held-out
+lexicon (`synth/lexicon_heldout.py`) disjoint from the training lexicon; surnames are shared so
+NER scores do not reward memorized names.
 
 ## Format
 
