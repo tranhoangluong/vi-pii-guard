@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -164,13 +165,15 @@ def _email_matches(value: str, text: str) -> list[_Candidate]:
     folded_value = fold(value)
     pattern = re.compile(re.escape(folded_value), re.IGNORECASE)
     matches: list[_Candidate] = []
-    email_characters = "._%+-"
+    email_characters = "._%+-!#$&'*+/=?^`{|}~"
     for match in pattern.finditer(text):
         before = text[match.start() - 1] if match.start() else ""
         after = text[match.end()] if match.end() < len(text) else ""
         if before and (before.isalnum() or before in email_characters):
             continue
-        if after and (after.isalnum() or after in ".-"):
+        if after and (after.isalnum() or after in "_-"):
+            continue
+        if after == "." and match.end() + 1 < len(text) and text[match.end() + 1].isalnum():
             continue
         matches.append(_Candidate(match.start(), match.end(), EntityType.EMAIL.value))
     return matches
@@ -254,7 +257,7 @@ def _address_groups(value: str) -> list[tuple[bool, tuple[str, ...]]]:
         street_name = re.sub(r"^(?:so|duong|d\.)\s*", "", house.group(2), count=1)
         street_pattern = (
             rf"(?<!\w)(?:so\s+)?{re.escape(house_number)}\s+"
-            rf"(?:(?:duong|d\.)\s*)?{re.escape(street_name)}(?!\w)"
+            rf"(?:(?:so|duong|d\.)\s*)?{re.escape(street_name)}(?!\w)"
         )
         groups.append((True, (street_pattern,)))
 
@@ -331,7 +334,9 @@ def _address_match(value: str, text: str) -> tuple[int, int] | None:
 
         start = _extend_address_start(text, chain[0][0])
         end = chain[-1][1]
-        while end > start and text[end - 1] in " \t\r\n.,;:!?)]}»”’'\"":
+        while end > start and (
+            text[end - 1].isspace() or unicodedata.category(text[end - 1]).startswith("P")
+        ):
             end -= 1
         if end > start:
             return start, end

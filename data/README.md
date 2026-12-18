@@ -4,6 +4,7 @@ Generated files only. This folder is git-ignored except for this README and `gol
 
 - `synthetic/`: output of `scripts/generate_data.py` (fictional, structurally valid values).
 - `gold/`: hand-labeled evaluation set. Write texts that *look* real but use invented values.
+- `annotation/`: pre-labeled annotation files under review (not committed).
 - `scenarios/`: scenario cards from `scripts/make_scenarios.py` (regenerable, not committed).
 
 **Never put real personal data here**, even temporarily: no real names with real phone
