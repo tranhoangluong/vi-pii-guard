@@ -160,8 +160,11 @@ exact-match giữa tập tổng hợp và tập gold so sánh được với nha
 
 ## 5. Quy trình
 
-1. **Gán nhãn sơ bộ:** script tự tìm vị trí các giá trị của thẻ trong câu. Người gán nhãn sửa
-   lại theo hướng dẫn này, không tin mù quáng vào kết quả của script.
+1. **Gán nhãn sơ bộ và nhập tập gold:** chạy `make scenarios`; người viết điền worksheet ở
+   `data/scenarios/<writer>.md`; chạy `make prelabel`; sửa các nhãn trong `data/annotation/*.txt`;
+   sau khi đã xem lại, xóa từng dòng `# check` / `# missing`; thêm `# drop` để loại một thẻ;
+   chạy `make import-gold`, rồi `make validate-gold`. Nhãn sơ bộ chỉ dựa trên giá trị của thẻ,
+   không bao giờ dựa trên detector của hệ thống.
 2. **Câu chứa giá trị không có trên thẻ:** người viết có thể tự thêm tên hoặc số. Nếu giá trị đó
    có khả năng là thông tin thật (số điện thoại, tên người quen), **loại bỏ câu** và báo người
    viết; không sửa giá trị thay họ.
@@ -190,4 +193,5 @@ Ghi mọi trường hợp chưa có trong hướng dẫn. Không ghi nội dung 
 - v0.2 (2026-12-18): thêm nguyên tắc ra quyết định; chốt tạm 8 ca biên (biệt danh, tên cửa hàng,
   địa chỉ cấp phường/xã, địa chỉ theo mục đích, số bị che, email theo vai trò, mã số thuế, năm
   sinh). Địa chỉ cấp phường/xã và mã số thuế chờ giảng viên xác nhận.
+- v0.3 (2026-12-18): thêm các lệnh cụ thể cho quy trình gán nhãn.
 - Kế hoạch v1.0: chốt sau buổi gặp giảng viên và sau khi gán nhãn thử 20 câu.

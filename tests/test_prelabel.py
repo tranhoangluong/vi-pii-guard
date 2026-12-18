@@ -255,6 +255,13 @@ def test_unlabeled_email_is_flagged() -> None:
     assert "check: unlabeled email" in notes
 
 
+def test_email_exact_match_allows_sentence_punctuation() -> None:
+    text = "mail Quynhho703@Example.vn."
+    spans, notes = prelabel(text, make_card("EMAIL", "quynhho703@example.vn"))
+    assert matched_surfaces(text, spans) == ["Quynhho703@Example.vn"]
+    assert "check: unlabeled email" not in notes
+
+
 def test_notes_never_include_text_or_card_value() -> None:
     text = "Liên hệ 123456789 nhé"
     value = "Lâm Phương Duyên"

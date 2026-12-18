@@ -1,4 +1,4 @@
-.PHONY: install lint format typecheck test check data eval validate-gold scenarios serve docker
+.PHONY: install lint format typecheck test check data eval validate-gold scenarios prelabel import-gold serve docker
 
 install:
 	uv sync --extra api --group dev
@@ -32,6 +32,12 @@ validate-gold:
 
 scenarios:
 	uv run python scripts/make_scenarios.py
+
+prelabel:
+	uv run python scripts/prelabel.py --cards data/scenarios/cards.jsonl data/scenarios/w*.md --out data/annotation
+
+import-gold:
+	uv run python scripts/import_annotations.py --cards data/scenarios/cards.jsonl data/annotation/*.txt --out data/gold
 
 serve:
 	uv run vi-pii-guard serve --host 0.0.0.0 --port 8000

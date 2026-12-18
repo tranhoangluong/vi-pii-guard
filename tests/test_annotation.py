@@ -51,6 +51,12 @@ def test_nfd_markup_returns_nfc_offsets() -> None:
     assert spans == (GoldSpan(0, len(plain), "PERSON"),)
 
 
+def test_two_adjacent_spans_round_trip() -> None:
+    text = "LamDuyen"
+    spans = (GoldSpan(0, 3, "PERSON"), GoldSpan(3, 8, "PERSON"))
+    assert from_markup(to_markup(text, spans)) == (text, spans)
+
+
 @pytest.mark.parametrize(
     "markup",
     [
